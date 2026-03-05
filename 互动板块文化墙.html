@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互动体验型文化墙设计智能体 · 提示词生成器（带复制功能）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #2f3e46;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .agent-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f5f5f7;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 40px 70px -20px #1d2c33, 0 0 0 1px rgba(180, 190, 200, 0.5) inset;
+            overflow: hidden;
+        }
+
+        /* 头部 — 互动体验型文化墙设计智能体 */
+        .agent-header {
+            background: #2d5f7e;  /* 科技深蓝 */
+            padding: 32px 50px 24px 50px;
+            border-bottom: 6px solid #9fc7e0;  /* 浅蓝点缀 */
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .agent-title h1 {
+            font-size: 38px;
+            font-weight: 500;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .agent-tag {
+            background: #9fc7e0;
+            color: #1d4b63;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px 30px;
+            border-radius: 60px;
+            letter-spacing: 2px;
+        }
+
+        .agent-sub {
+            font-size: 20px;
+            color: #e0f0fa;
+            font-weight: 300;
+            margin-top: 12px;
+            border-left: 4px solid #9fc7e0;
+            padding-left: 24px;
+        }
+
+        /* 双栏主体 */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧输入区 — 空间信息 */
+        .input-panel {
+            flex: 1.2;
+            min-width: 450px;
+            background: #ffffff;
+            padding: 48px 42px;
+            border-right: 1px solid #dde2e6;
+        }
+
+        .input-panel h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #1d4b63;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #9fc7e0;
+            padding-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            background: #fafafa;
+            border: 2px solid #d4dce2;
+            border-radius: 20px;
+            transition: 0.2s;
+            color: #333333;
+            font-weight: 400;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #5fa3c9;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(95, 163, 201, 0.2);
+        }
+
+        .input-group textarea {
+            min-height: 240px;
+            line-height: 1.7;
+        }
+
+        .helper-note {
+            background: #edf4fa;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin: 40px 0 28px;
+            font-size: 17px;
+            color: #1d4b63;
+            border-left: 10px solid #5fa3c9;
+        }
+
+        .helper-note p {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-btn {
+            background: #2d5f7e;
+            border: none;
+            width: 100%;
+            padding: 26px 18px;
+            font-size: 32px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 6px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #9fc7e0;
+            margin-top: 30px;
+        }
+
+        .generate-btn:hover {
+            background: #1f4b67;
+            transform: translateY(-3px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 右侧输出区 — 10组互动体验型文化墙话题词 */
+        .output-panel {
+            flex: 2;
+            background: #f5f5f7;
+            padding: 48px 42px;
+            max-height: 950px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .output-header h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #1d4b63;
+        }
+
+        .count-badge {
+            background: #9fc7e0;
+            color: #1d4b63;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 8px 30px;
+            border-radius: 40px;
+        }
+
+        .prompt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .prompt-card {
+            background: #ffffffec;
+            backdrop-filter: blur(2px);
+            border: 1px solid #dde2e6;
+            border-radius: 28px;
+            padding: 26px 30px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+            transition: 0.2s;
+            font-size: 18px;
+            line-height: 1.7;
+            color: #333333;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+
+        .prompt-card:hover {
+            background: #ffffff;
+            border-color: #5fa3c9;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .prompt-index {
+            display: inline-block;
+            background: #2d5f7e;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 18px;
+            padding: 5px 18px;
+            border-radius: 40px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-text {
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: #9fc7e0;
+            color: #1d4b63;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #7fb0d0;
+            margin-top: 5px;
+        }
+
+        .copy-btn:hover {
+            background: #7fb0d0;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            font-size: 18px;
+            color: #6f8b9f;
+            text-align: right;
+            border-top: 2px dashed #9fc7e0;
+            padding-top: 22px;
+        }
+
+        /* 占位提示 */
+        .placeholder-prompt {
+            color: #8aa5b8;
+            font-style: italic;
+            background: #eef3f8;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            font-size: 22px;
+            border: 2px dashed #5fa3c9;
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-card">
+        <!-- 头部：互动体验型文化墙设计智能体 -->
+        <div class="agent-header">
+            <div class="agent-title">
+                <h1>互动体验型文化墙设计智能体</h1>
+                <span class="agent-tag">可触摸 · 可书写 · 多媒体融合</span>
+            </div>
+            <div class="agent-sub">专注于展厅/科普基地/学校/办公空间 · 触控屏/LED/投影/可写板 · 现代互动</div>
+        </div>
+
+        <!-- 左右工作区 -->
+        <div class="workspace">
+            <!-- 左侧输入：空间信息 -->
+            <div class="input-panel">
+                <h2>🎮 输入空间信息</h2>
+                
+                <div class="input-group">
+                    <label>空间类型</label>
+                    <input type="text" id="spaceType" placeholder="例：科技展厅 / 学校走廊 / 企业大厅" value="科技互动展厅">
+                </div>
+
+                <div class="input-group">
+                    <label>文化墙主题</label>
+                    <input type="text" id="theme" placeholder="例：触达未来 · 互动无界" value="触达未来 · 互动无界">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 文化墙内容 (互动模块说明、文字信息、多媒体内容、触控操作、参与者活动元素等)</label>
+                    <textarea id="content" rows="12">固定标题区：互动探索 · 未来体验
+互动模块1：55寸触控屏 · 可查询企业介绍、产品信息
+互动模块2：磁吸可拼装板块 · 参与者可自由组合图案
+互动模块3：可书写白板区 · 访客留言、创意涂鸦
+互动模块4：LED互动投影墙 · 手势感应、动态画面
+互动模块5：旋转式信息模块 · 转动查看不同内容
+互动模块6：按压发光互动点 · 触摸点亮对应板块
+多媒体内容：企业宣传视频、产品演示动画、互动游戏
+音频装置：靠近自动播放解说、感应式音效</textarea>
+                </div>
+
+                <div class="helper-note">
+                    <p>✔ 输出10组独立互动体验型文化墙AI话题词，每组以“文化墙正面完全展示。”结尾</p>
+                    <p>✔ 正面垂直视角 · 方正平面墙体 · 真实空间 · 触控屏/可写板/投影/感应装置 · 现代科技感</p>
+                    <p>✔ 每组下方带复制按钮，点击即可复制完整提示词</p>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">生 成 10 组 话 题 词</button>
+            </div>
+
+            <!-- 右侧输出区：10组互动体验型文化墙提示词 -->
+            <div class="output-panel" id="outputPanel">
+                <div class="output-header">
+                    <h2>即梦AI · 互动体验型文化墙话题词</h2>
+                    <span class="count-badge" id="countDisplay">0 / 10</span>
+                </div>
+                <div class="prompt-list" id="promptList">
+                    <!-- 初始占位 -->
+                    <div class="placeholder-prompt">
+                        输入空间信息并点击生成，将出现10组专业互动体验型文化墙提示词<br>
+                        <span style="font-size: 16px; opacity: 0.7;">(正面完全展示 · 触控屏/可写板/投影 · 现代互动)</span>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整一句或多句连续描述 · 点击复制按钮即可粘贴到即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取DOM元素
+            const spaceTypeInput = document.getElementById('spaceType');
+            const themeInput = document.getElementById('theme');
+            const contentInput = document.getElementById('content');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptListDiv = document.getElementById('promptList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            // 清空并显示加载状态
+            function setLoading() {
+                promptListDiv.innerHTML = `<div class="placeholder-prompt">⏳ 正在生成10组互动体验型文化墙话题词，请稍候...</div>`;
+                countDisplay.innerText = '0 / 10';
+            }
+
+            // 复制功能
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            // 显示复制成功状态
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            alert('复制失败，请手动复制');
+                        });
+                    });
+                });
+            }
+
+            // 核心生成函数：根据输入产生10组互动体验型文化墙提示词
+            function generatePrompts(spaceType, theme, content) {
+                // 将内文按行拆分，提取关键描述
+                const lines = content.split('\n').filter(line => line.trim() !== '');
+                
+                // 提取互动模块描述
+                const fixedTitle = lines.find(l => l.includes('固定标题')) || '固定标题区：互动探索 · 未来体验';
+                const module1 = lines.find(l => l.includes('互动模块1')) || '互动模块1：55寸触控屏 · 可查询企业介绍';
+                const module2 = lines.find(l => l.includes('互动模块2')) || '互动模块2：磁吸可拼装板块 · 自由组合图案';
+                const module3 = lines.find(l => l.includes('互动模块3')) || '互动模块3：可书写白板区 · 访客留言涂鸦';
+                const module4 = lines.find(l => l.includes('互动模块4')) || '互动模块4：LED互动投影墙 · 手势感应动态画面';
+                const module5 = lines.find(l => l.includes('互动模块5')) || '互动模块5：旋转式信息模块 · 转动查看内容';
+                const module6 = lines.find(l => l.includes('互动模块6')) || '互动模块6：按压发光互动点 · 触摸点亮板块';
+                const media = lines.find(l => l.includes('多媒体内容')) || '多媒体内容：宣传视频、产品动画、互动游戏';
+                const audio = lines.find(l => l.includes('音频装置')) || '音频装置：靠近自动播放解说、感应式音效';
+
+                // 10种不同的材质组合 (互动体验现代感)
+                const materialSet = [
+                    '白色烤漆板背景，嵌入式55寸触控屏，磁吸可拼装墙面板，可书写玻璃白板，LED互动投影区域，金属边框，轨道射灯',
+                    '浅灰色艺术涂料墙面，嵌入式液晶屏，磁吸金属板，可擦写亚克力白板，投影区域，按压发光模块，线型灯带',
+                    '深灰色微水泥背景，触控一体机，磁吸模块化展板，透明可写玻璃，地面互动投影延伸至墙面，嵌入式射灯',
+                    '浅木色木饰面，嵌入式触控屏，磁吸拼图墙，可书写软木板，LED互动屏，按压发光点，天花筒灯均匀照明',
+                    '白色金属网格板背景，悬挂式触控屏，磁吸可更换模块，可擦写白板，互动投影区域，感应发光装置，轨道射灯',
+                    '浅灰色烤漆板，内嵌触控显示器，磁吸金属条挂板，可书写亚克力，LED互动墙，按压点亮模块，防眩光射灯',
+                    '深蓝色艺术涂料背景，触控一体机，磁吸拼装板块，透明可写玻璃，投影感应区，发光互动点，嵌入式灯带',
+                    '浅米色艺术涂料，嵌入式触控屏，磁吸模块化展示，可书写白板，LED互动投影，按压发光圆点，可调角度射灯',
+                    '白色波纹板背景，悬浮式触控屏，磁吸金属板，可擦写玻璃，互动投影区域，感应发光模块，线型灯带勾边',
+                    '浅灰色环保板材，内嵌触控显示器，磁吸拼图墙，可书写亚克力板，LED互动墙，按压发光互动点，轨道射灯'
+                ];
+
+                const interactionLayoutSet = [
+                    '采用左中右三列布局，左侧触控屏与磁吸模块，中部可书写白板与按压发光点，右侧LED互动投影区',
+                    '采用上下分区布局，上方固定标题与触控屏，下方从左至右依次为磁吸模块、可书写区、互动投影区',
+                    '采用环绕式布局，中央可书写白板区，四周环绕触控屏、磁吸模块、互动投影、按压发光点',
+                    '采用L型布局，左侧纵向触控屏与磁吸模块，底部横向可书写区与互动投影',
+                    '采用网格状模块化布局，触控屏、磁吸模块、可书写区、互动投影均匀分布',
+                    '采用阶梯式布局，从左至右依次为触控屏、磁吸模块、可书写区、互动投影、按压发光点',
+                    '采用中心放射式布局，中央触控屏，四周辐射磁吸模块、可书写区、互动投影、按压发光点',
+                    '采用双列布局，左侧触控屏与磁吸模块上下排列，右侧可书写区与互动投影上下排列',
+                    '采用自由不对称布局，触控屏偏左，磁吸模块居中，可书写区偏右，互动投影占据右下角',
+                    '采用线性布局，从左至右一字排开：触控屏、磁吸模块、可书写区、互动投影、按压发光点'
+                ];
+
+                const spaceSet = [
+                    '科技展厅入口大厅',
+                    '企业创新体验中心',
+                    '科普教育基地主墙',
+                    '学校科创走廊',
+                    '公共图书馆互动区',
+                    '商业空间体验区',
+                    '办公区创新墙',
+                    '儿童科技馆展墙',
+                    '未来教室互动墙',
+                    '品牌体验店互动区'
+                ];
+
+                const prompts = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const space = spaceSet[i % spaceSet.length];
+                    const material = materialSet[i % materialSet.length];
+                    const layout = interactionLayoutSet[i % interactionLayoutSet.length];
+
+                    let prompt = '';
+                    
+                    // 三种句式变化
+                    if (i % 3 === 0) {
+                        prompt = `在${spaceType}的${space}中，一面方正垂直的互动体验型文化墙采用${material}，以正面视角完整呈现。墙面${layout}，集成多种互动模块。左上角设置固定标题区“${theme}”以金属立体字突出，${fixedTitle}采用固定展板。${module1}嵌入墙面，屏幕亮起显示互动界面；${module2}采用磁吸设计，参与者可自由组合；${module3}为可书写白板区，配有彩色书写笔；${module4}投射动态影像，支持手势感应；${module5}为旋转式信息模块；${module6}为按压发光互动点。${media}在触控屏上循环播放，${audio}感应式音效装置隐藏在顶部。所有文字清晰中文，互动模块标识明确，模块之间留白合理，嵌入式灯带与射灯营造现代科技光线，整体设计互动流畅、体验丰富、高级可落地。文化墙正面完全展示。`;
+                    } else if (i % 3 === 1) {
+                        prompt = `位于${spaceType}${space}的一面完整垂直文化墙，选用${material}，采用正视角无透视构图。墙面作为互动体验型文化墙，${layout}，配置多种互动装置。顶部固定标题“${theme}”以发光字呈现，${fixedTitle}采用立体字标识。${module1}嵌入墙面运行互动程序；${module2}为磁吸拼装区域；${module3}为可擦写白板留言区；${module4}为LED互动投影区，支持手势交互；${module5}为旋转信息模块；${module6}为按压发光点。${media}通过触控屏展示，${audio}感应音效装置提供沉浸体验。模块之间采用金属边框分隔，文字信息清晰易读，射灯与灯带结合照明，材质体现现代科技感，整体设计互动性强、视觉舒适、可落地实施。文化墙正面完全展示。`;
+                    } else {
+                        prompt = `在${spaceType}的${space}中，一面方正平整的互动体验型文化墙以${material}构成，正面垂直视角构图。墙面${layout}，集成互动体验模块。左上固定主题“${theme}”以立体发光字突出，${fixedTitle}区域采用固定设计。${module1}触控屏嵌入墙面；${module2}磁吸拼装模块；${module3}可书写白板区；${module4}LED互动投影区域；${module5}旋转信息模块；${module6}按压发光互动点。${media}在屏幕上循环播放，${audio}感应音效提升互动体验。所有文字清晰中文，模块标识分明，留白合理，边框采用金属收边，嵌入式灯带与射灯提供现代光线，整体设计互动丰富、科技感强、专业可落地。文化墙正面完全展示。`;
+                    }
+
+                    // 确保结尾
+                    if (!prompt.endsWith('文化墙正面完全展示。')) {
+                        prompt = prompt.trim() + '文化墙正面完全展示。';
+                    }
+                    
+                    prompts.push(prompt);
+                }
+                return prompts;
+            }
+
+            // 渲染提示词列表（带复制按钮）
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptListDiv.innerHTML = `<div class="placeholder-prompt">无法生成，请检查输入内容</div>`;
+                    countDisplay.innerText = '0 / 10';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    html += `
+                        <div class="prompt-card">
+                            <div class="prompt-index">第 ${idx+1} 组 · 正面互动墙</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${prompt.replace(/"/g, '&quot;')}">📋 复制提示词</button>
+                        </div>
+                    `;
+                });
+                promptListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 10`;
+                
+                // 设置复制按钮事件
+                setupCopyButtons();
+            }
+
+            // 生成并显示
+            function handleGenerate() {
+                const spaceType = spaceTypeInput.value.trim() || '科技互动展厅';
+                const theme = themeInput.value.trim() || '触达未来 · 互动无界';
+                let content = contentInput.value.trim();
+                if (content === '') {
+                    content = `固定标题区：互动探索 · 未来体验
+互动模块1：55寸触控屏 · 可查询企业介绍、产品信息
+互动模块2：磁吸可拼装板块 · 参与者可自由组合图案
+互动模块3：可书写白板区 · 访客留言、创意涂鸦
+互动模块4：LED互动投影墙 · 手势感应、动态画面
+互动模块5：旋转式信息模块 · 转动查看不同内容
+互动模块6：按压发光互动点 · 触摸点亮对应板块
+多媒体内容：企业宣传视频、产品演示动画、互动游戏
+音频装置：靠近自动播放解说、感应式音效`;
+                }
+
+                setLoading();
+
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(spaceType, theme, content);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        promptListDiv.innerHTML = `<div class="placeholder-prompt">生成出错，请稍后重试</div>`;
+                        countDisplay.innerText = '0 / 10';
+                        console.error(e);
+                    }
+                }, 120);
+            }
+
+            // 绑定点击事件
+            generateBtn.addEventListener('click', handleGenerate);
+
+            // 页面加载后自动生成一组示例
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    handleGenerate();
+                }, 100);
+            });
+        })();
+    </script>
+</body>
+</html>
